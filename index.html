@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An MT inverse theory worksheet with branching questions and mathematical answer previews.">
+<title>MT supervision worksheet</title>
+<link rel="stylesheet" href="styles.css">
+<script>window.MathJax={loader:{load:['ui/safe']},tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{enableMenu:false,skipHtmlTags:['script','noscript','style','textarea','pre','code']},startup:{typeset:false}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-svg.js" onerror="window.mathLoadFailed=true"></script>
+<script defer src="questions.js"></script>
+<script defer src="model.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to questions</a>
+<header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true">∿</span><div><strong>Inverse theory</strong><span>MT supervision worksheet</span></div></div><div class="top-actions"><button id="download">Save answers</button><button id="load">Load answers</button><button id="print">Print record</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
+<div class="layout">
+<aside><p class="eyebrow">YOUR WORKSPACE</p><h1>Understand.<br>Test. Interpret.</h1><p class="intro">Work through the reasoning behind an MT inversion, one question at a time.</p><label for="mode">Question selection</label><select id="mode"><option value="starter">Starting questions</option><option value="all">Full question bank</option></select><nav id="sections" aria-label="Question sections"></nav><div class="local-note"><strong>Saved on this device</strong><p>No accounts or online submissions. Download your answers to keep or share a copy. Anyone using this browser profile may access its saved draft.</p><button id="reset" class="quiet">Start a new record</button></div></aside>
+<main id="workspace">
+<section class="welcome"><div><p class="eyebrow">FROM OBSERVATIONS TO INFERENCE</p><h2>A place to show your reasoning.</h2><p>Explain what the data support, what your assumptions supply, and how you would check your choices. “I am unsure” is a useful starting point.</p></div><details><summary>How to use this worksheet</summary><p>Select the starting questions or the full bank. Work in any section; no question is compulsory. The mesh-check question reveals a follow-up based on your choice.</p><p>For maths, write <code>$d = F(m) + \varepsilon$</code> inline or <code>$$...$$</code> on its own line. Previews render after you pause typing. Math rendering needs an internet connection; the worksheet and saving still work without it.</p><p>Link plots or give file names in the evidence box. Preserve initial answers and add revisions after discussion. “Save answers” downloads a JSON file; “Load answers” restores one. Use “Print record” for a PDF via your browser’s print dialog.</p><p>Nothing is sent to your supervisor automatically. Send the downloaded record separately. GitHub hosts the worksheet, not your responses.</p></details></section>
+<section class="session" aria-label="Session details"><div><label for="student">Student name or identifier</label><input id="student" autocomplete="off" placeholder="Your name or chosen ID"></div><div><label for="date">Session date</label><input id="date" type="date"></div><div><label for="project">Project / dataset</label><input id="project" placeholder="Survey or project name"></div></section>
+<div class="progress-row"><span id="progressText"></span><span id="saveStatus" role="status" aria-live="polite">Draft ready</span></div><progress id="progress" value="0" max="1" aria-label="Questions answered"></progress>
+<div id="mathStatus" class="notice" role="status">Equation previews are loading. You can already write and save your answers.</div>
+<div id="questions"></div>
+<div class="bottom-actions"><button id="previous">Previous section</button><button id="next" class="primary">Next section</button></div>
+<footer>Version 1.0 · ModEM / frequency-domain MT · Download a copy before leaving a shared device.</footer>
+</main></div><section id="printRecord" aria-label="Printable answer record"></section>
+<noscript>This worksheet needs JavaScript enabled for its questions, branching, and saving.</noscript>
+</body></html>
