@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A chapter-based MT inverse theory supervision workbook with branching questions and mathematical answer previews.">
 <title>MT inverse theory — Supervision workbook</title>
-<link rel="stylesheet" href="styles.css?v=sticky-header-1">
+<link rel="stylesheet" href="styles.css?v=session-gate-1">
 <script>window.MathJax={loader:{load:['ui/safe']},tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{enableMenu:false,skipHtmlTags:['script','noscript','style','textarea','pre','code']},startup:{typeset:false}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-svg.js" onerror="window.mathLoadFailed=true"></script>
 <script defer src="questions.js"></script>
-<script defer src="model.js?v=single-set-1"></script>
-<script defer src="app.js?v=single-set-1"></script>
+<script defer src="model.js?v=session-gate-1"></script>
+<script defer src="app.js?v=session-gate-1"></script>
 </head>
 <body>
 <a class="skip" href="#workspace">Skip to workbook</a>
@@ -21,14 +21,27 @@
 <div class="local-note"><strong>Your working copy</strong><p>Answers are saved in this browser. Download a record to keep or share your work. This is not a private user account.</p><button id="reset" class="quiet">Start a new record</button></div>
 </aside>
 <div class="book-main">
-<header class="topbar"><span class="breadcrumb">MT inverse theory / Workbook</span><div class="top-actions"><button id="download">Save answers</button><button id="load">Load answers</button><button id="print">Print record</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
+<header class="topbar"><a class="session-summary" href="#session-details" aria-label="Review or edit session details"><strong id="sessionName">Session details required</strong><span id="sessionDate">DD/MM/YY</span></a><div class="top-actions"><button id="download">Save answers</button><button id="load">Load answers</button><button id="print">Print record</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
 <main id="workspace">
-<section class="welcome" id="introduction"><h1>Understanding and planning an MT inversion</h1><p class="lead">A workbook for discussing inverse theory, interpreting MT observations, and designing useful numerical experiments.</p><div class="admonition"><div class="admonition-title">Note</div><div class="admonition-body">Show your reasoning, state your assumptions, and explain how you would check your choices. “I am unsure” is a useful starting point. Keep initial answers and add revisions after discussion.</div></div><details class="instructions"><summary>Using this workbook</summary><p>Work through the chapters in any order. All questions in the workbook belong to one question set. The mesh-check question reveals a follow-up based on your answer. No question is compulsory.</p><p>Write <code>$d = F(m) + \varepsilon$</code> for inline mathematics, or <code>$$...$$</code> for a displayed equation. Click Render below an answer to display its formatted version. Clicking into the writing area or editing hides the preview. Only Render updates and shows it; Hide preview conceals it without changing your answer. Equation rendering needs an internet connection; writing and saving work without it.</p><p>Use file names or links for figures and calculations. Save answers downloads a JSON record. Load answers restores one. Print record prepares your questions and answers for printing or saving as PDF.</p><p>Nothing is sent to your supervisor automatically. Answers remain on this device until you download and share them. Anyone using the same browser profile may access the saved draft.</p></details></section>
-<details class="session-details" id="session-details"><summary>Session details</summary><section class="session" aria-label="Session details"><div><label for="student">Student name or identifier</label><input id="student" autocomplete="off" placeholder="Name or chosen ID"></div><div><label for="date">Session date</label><input id="date" type="date"></div><div><label for="project">Project / dataset</label><input id="project" placeholder="Survey or project"></div></section></details>
-<div class="progress-row"><span id="progressText"></span><span id="saveStatus" role="status" aria-live="polite">Draft ready</span></div><progress id="progress" value="0" max="1" aria-label="Questions answered"></progress>
+<h1>Understanding and planning an MT inversion</h1>
+<form class="session-details" id="session-details" novalidate>
+<h2>Your session</h2><p class="session-hint">Enter your name and session date before continuing. Both are required.</p>
+<div class="session"><div class="student-field"><label for="student">Name <span aria-hidden="true">*</span></label><input id="student" autocomplete="name" placeholder="Your name" required maxlength="200"></div>
+<fieldset class="date-field"><legend>Session date <span aria-hidden="true">*</span></legend><div class="date-segments">
+<div><label for="date-day">DD</label><input id="date-day" type="text" inputmode="numeric" autocomplete="off" maxlength="2" pattern="[0-9]{2}" placeholder="DD" required aria-describedby="dateHint"></div><span aria-hidden="true">/</span>
+<div><label for="date-month">MM</label><input id="date-month" type="text" inputmode="numeric" autocomplete="off" maxlength="2" pattern="[0-9]{2}" placeholder="MM" required aria-describedby="dateHint"></div><span aria-hidden="true">/</span>
+<div><label for="date-year">YY</label><input id="date-year" type="text" inputmode="numeric" autocomplete="off" maxlength="2" pattern="[0-9]{2}" placeholder="YY" required aria-describedby="dateHint"></div>
+</div><p id="dateHint">Two digits per box. YY means 20YY.</p></fieldset>
+<div class="project-field"><label for="project">Project / dataset <span class="optional">(optional)</span></label><input id="project" placeholder="Survey or project"></div></div>
+<p id="sessionError" class="session-error" role="alert" hidden></p>
+<div class="session-confirm"><button id="sessionContinue" class="render-button" type="submit">Continue to questions</button><span id="sessionStatus" role="status" aria-live="polite"></span></div>
+</form>
+<section class="welcome" id="introduction"><p class="lead">A workbook for discussing inverse theory, interpreting MT observations, and designing useful numerical experiments.</p><div class="admonition"><div class="admonition-title">Note</div><div class="admonition-body">Show your reasoning, state your assumptions, and explain how you would check your choices. “I am unsure” is a useful starting point. Keep initial answers and add revisions after discussion.</div></div><details class="instructions"><summary>Using this workbook</summary><p>Confirm your name and session date above, then work through the chapters in any order. All questions in the workbook belong to one question set. The mesh-check question reveals a follow-up based on your answer. No question is compulsory.</p><p>Write <code>$d = F(m) + \varepsilon$</code> for inline mathematics, or <code>$$...$$</code> for a displayed equation. Click Render below an answer to display its formatted version. Clicking into the writing area or editing hides the preview. Only Render updates and shows it; Hide preview conceals it without changing your answer. Equation rendering needs an internet connection; writing and saving work without it.</p><p>Use file names or links for figures and calculations. Save answers downloads a JSON record. Load answers restores one. Print record prepares your questions and answers for printing or saving as PDF.</p><p>Nothing is sent to your supervisor automatically. Answers remain on this device until you download and share them. Anyone using the same browser profile may access the saved draft.</p></details></section>
+
+<div id="questionProgress"><div class="progress-row"><span id="progressText"></span><span id="saveStatus" role="status" aria-live="polite">Draft ready</span></div><progress id="progress" value="0" max="1" aria-label="Questions answered"></progress></div>
 <div id="mathStatus" class="notice" role="status">Equation previews are loading. You can already write and save your answers.</div>
-<div id="questions"></div>
-<div class="bottom-actions"><button id="previous">Previous chapter</button><button id="next">Next chapter</button></div>
+<p id="sessionGate" class="session-gate">Complete your name and date above, then select Continue to questions.</p><div id="questions" hidden></div>
+<div class="bottom-actions" id="questionActions"><button id="previous">Previous chapter</button><button id="next">Next chapter</button></div>
 <footer>MT inverse theory supervision workbook · Version 1.0<br>Download a copy before leaving a shared device.</footer>
 </main>
 </div>

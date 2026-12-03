@@ -32,3 +32,15 @@
 html{scroll-padding-top:6rem}
 .question{scroll-margin-top:1rem}
 @media(max-width:740px){html{scroll-padding-top:7rem}}
+
+/* Visible, required session details and keyboard-friendly segmented date. */
+.session-details{border:1px solid #bdd0dd;border-left:3px solid var(--accent);padding:1rem 1.1rem;margin:1.5rem 0 1.8rem;scroll-margin-top:6rem}
+.session-details h2{font-size:1.3rem;margin:0 0 .4rem}.session-hint{margin:.25rem 0 .8rem;font-size:.9rem;color:var(--muted)}
+.session{grid-template-columns:1fr 1fr;align-items:start}.student-field{grid-column:1}.date-field{grid-column:2}.session>.project-field{grid-column:1/-1}
+.date-field{padding:0;margin:0;border:0;min-width:0}.date-field legend{font-size:.875rem;font-weight:550;margin-bottom:.35rem}
+.date-segments{display:flex;align-items:flex-end;gap:.45rem}.date-segments>div{width:3.5rem}.date-segments label{font-size:.7rem;line-height:1;margin:0 0 .25rem;color:var(--muted)}.date-segments input{width:100%;text-align:center;padding:.5rem .3rem;font-variant-numeric:tabular-nums}.date-segments>span{padding-bottom:.55rem;color:var(--muted)}
+#dateHint{font-size:.75rem;color:var(--muted);margin:.4rem 0 0}.optional{color:var(--muted);font-weight:400}.session-confirm{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:.7rem}#sessionStatus{color:var(--accent);font-size:.85rem}.session-error{color:#a12727;background:#fff2f1;padding:.55rem .7rem;font-size:.9rem}.session-error[hidden]{display:none}
+.session-summary{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;min-width:0;color:var(--ink);font-size:.9rem}.session-summary strong{font-weight:600;overflow-wrap:anywhere;max-width:22rem}.session-summary>span{color:var(--muted);font-variant-numeric:tabular-nums}.session-summary:hover{text-decoration:none;color:var(--accent)}
+.session-gate{padding:1rem;background:var(--note);border-left:3px solid var(--accent);margin:1rem 0 2rem}
+#questions[hidden],#questionProgress[hidden],#questionActions[hidden],#question-toc[hidden],#sessionGate[hidden]{display:none!important}
+@media(max-width:740px){.session{grid-template-columns:1fr}.student-field,.date-field,.session>.project-field{grid-column:1}.session-summary{font-size:.8rem}.top-actions{width:auto}.topbar{align-items:center;gap:.4rem}.session-summary strong{max-width:12rem}}

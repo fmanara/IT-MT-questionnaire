@@ -79,21 +79,73 @@ function questionCard(q){const a=answer(q.id),card=el('article','question'+(q.wh
  const panel=el('details','response-panel');panel.open=!!(a.answer||a.revision||a.evidence);panel.append(el('summary','','Write or review your answer'));const response=el('div','response-fields');panel.append(response);card.append(panel);editor(response,q,'answer','Initial answer / reasoning');
  const evidence=el('textarea','evidence');evidence.value=a.evidence||'';evidence.placeholder='Figure names, run IDs, calculations, or links. No file upload is needed.';const ew=el('div');labelInput(ew,'Evidence / figure and file references',q.id+'-evidence',evidence);evidence.addEventListener('input',()=>{a.evidence=evidence.value;save();});response.append(ew);
  const fs=el('fieldset','confidence');fs.append(el('legend','','How confident are you?'));const radios=el('div','radios');for(const [v,t] of [['unsure','Unsure'],['partly','Partly confident'],['confident','Confident']]){const lab=el('label'),input=el('input');input.type='radio';input.name=q.id+'-confidence';input.value=v;input.checked=a.confidence===v;input.addEventListener('change',()=>{a.confidence=v;save();});lab.append(input,document.createTextNode(t));radios.append(lab);}fs.append(radios);response.append(fs);editor(response,q,'revision','Revised explanation after discussion');return card;}
-function renderNav(){const nav=$('sections');nav.replaceChildren();const sections=availableSections();for(const s of sections){const groups={'1':'Foundations & observations','5':'Planning the inversion','10':'Appraisal & interpretation'};if(groups[s.id])nav.append(el('div','nav-group',groups[s.id]));const b=el('button',s.id===section?'active':'',s.id+'. '+s.title);if(s.id===section)b.setAttribute('aria-current','page');b.addEventListener('click',()=>go(s.id));nav.append(b);}const idx=sections.findIndex(s=>s.id===section);$('previous').disabled=idx<=0;$('next').disabled=idx<0||idx===sections.length-1;}
+function renderNav(){const nav=$('sections');nav.replaceChildren();const sections=availableSections();for(const s of sections){const groups={'1':'Foundations & observations','5':'Planning the inversion','10':'Appraisal & interpretation'};if(groups[s.id])nav.append(el('div','nav-group',groups[s.id]));const b=el('button',s.id===section?'active':'',s.id+'. '+s.title);b.disabled=!sessionAllowed();if(s.id===section)b.setAttribute('aria-current','page');b.addEventListener('click',()=>go(s.id));nav.append(b);}const idx=sections.findIndex(s=>s.id===section);$('previous').disabled=idx<=0;$('next').disabled=idx<0||idx===sections.length-1;}
 function renderToc(qs,s){const toc=$('question-toc');if(!toc)return;toc.replaceChildren(el('div','toc-chapter',s.title));for(const q of qs){const a=el('a','',q.title);a.href='#question-'+q.id;toc.append(a);}}
-function renderQuestions(){const host=$('questions');if(mathReady&&MathJax.typesetClear)MathJax.typesetClear([host]);host.replaceChildren();const qs=M.selected(bank,state).filter(q=>q.section===section),s=bank.sections.find(s=>s.id===section);const head=el('div','section-heading');head.append(el('h2','',s.title),el('span','',qs.length+' questions'));host.append(head);for(const q of qs)host.append(questionCard(q));renderToc(qs,s);renderNav();updateProgress();typesetPrompts();}
-function go(id){section=id;renderQuestions();$('questions').scrollIntoView({behavior:'smooth',block:'start'});}
-function fillMeta(){for(const key of ['student','date','project'])$(key).value=state[key];}
-for(const key of ['student','date','project'])$(key).addEventListener('input',()=>{state[key]=$(key).value;save();});
+function renderQuestions(){const host=$('questions');if(mathReady&&MathJax.typesetClear)MathJax.typesetClear([host]);host.replaceChildren();const qs=M.selected(bank,state).filter(q=>q.section===section),s=bank.sections.find(s=>s.id===section);const head=el('div','section-heading');head.append(el('h2','',s.title),el('span','',qs.length+' questions'));host.append(head);for(const q of qs)host.append(questionCard(q));renderToc(qs,s);renderNav();updateProgress();updateSessionGate();typesetPrompts();}
+function go(id){if(!sessionAllowed()){$('session-details').scrollIntoView({behavior:'smooth',block:'start'});$('student').focus();return;}section=id;renderQuestions();$('questions').scrollIntoView({behavior:'smooth',block:'start'});}
+function sessionAllowed(){return state.sessionConfirmed===true&&M.validSession(state);}
+function updateSessionGate(){
+ const ready=sessionAllowed();
+ $('questions').hidden=!ready;$('questionProgress').hidden=!ready;$('questionActions').hidden=!ready;
+ $('question-toc').hidden=!ready;$('sessionGate').hidden=ready;
+ $('download').disabled=!ready;$('print').disabled=!ready;
+ $('sessionName').textContent=state.student.trim()||'Session details required';
+ $('sessionDate').textContent=M.displayDate(state.date)||'DD/MM/YY';
+ $('sessionStatus').textContent=ready?'Name and date confirmed.':'';
+}
+function fillMeta(){
+ $('student').value=state.student;$('project').value=state.project;
+ const p=M.dateParts(state.date);$('date-day').value=p.day;$('date-month').value=p.month;$('date-year').value=p.year;
+ $('sessionError').hidden=true;updateSessionGate();
+}
+function changedSession(){
+ state.student=$('student').value;
+ state.date=M.parseDateParts($('date-day').value,$('date-month').value,$('date-year').value);
+ state.sessionConfirmed=false;save();updateSessionGate();renderNav();
+}
+$('student').addEventListener('input',changedSession);
+$('project').addEventListener('input',()=>{state.project=$('project').value;save();});
+const dateIds=['date-day','date-month','date-year'];
+for(let i=0;i<dateIds.length;i++){
+ const input=$(dateIds[i]);
+ input.addEventListener('input',event=>{
+  input.value=input.value.replace(/[^0-9]/g,'').slice(0,2);changedSession();
+  if(input.value.length===2&&!(event.inputType||'').startsWith('delete')){
+   if(i<2){$(dateIds[i+1]).focus();$(dateIds[i+1]).select();}else $('sessionContinue').focus();
+  }
+ });
+ input.addEventListener('keydown',event=>{
+  if(event.key==='Backspace'&&!input.value&&i>0){event.preventDefault();$(dateIds[i-1]).focus();$(dateIds[i-1]).select();}
+ });
+ input.addEventListener('paste',event=>{
+  const text=event.clipboardData.getData('text').trim();
+  const match=/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{2})$/.exec(text)||/^(\d{2})(\d{2})(\d{2})$/.exec(text);
+  if(!match)return;event.preventDefault();
+  $('date-day').value=match[1].padStart(2,'0');$('date-month').value=match[2].padStart(2,'0');$('date-year').value=match[3];
+  changedSession();$('sessionContinue').focus();
+ });
+}
+$('session-details').addEventListener('submit',event=>{
+ event.preventDefault();changedSession();
+ if(!state.student.trim()){
+  $('sessionError').textContent='Please enter your name.';$('sessionError').hidden=false;$('student').focus();return;
+ }
+ if(!M.validSession(state)){
+  $('sessionError').textContent='Please enter a valid session date as DD/MM/YY, for example 03/12/26.';$('sessionError').hidden=false;
+  const missing=dateIds.find(id=>$(id).value.length!==2);$(missing||'date-day').focus();return;
+ }
+ state.student=state.student.trim();$('student').value=state.student;state.sessionConfirmed=true;$('sessionError').hidden=true;
+ save();updateSessionGate();renderNav();$('questions').scrollIntoView({behavior:'smooth',block:'start'});
+});
 $('previous').addEventListener('click',()=>{const ss=availableSections(),i=ss.findIndex(s=>s.id===section);if(i>0)go(ss[i-1].id);});$('next').addEventListener('click',()=>{const ss=availableSections(),i=ss.findIndex(s=>s.id===section);if(i<ss.length-1)go(ss[i+1].id);});
-$('download').addEventListener('click',()=>{save();const data=JSON.stringify(M.snapshot(state,bank),null,2),url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=el('a');a.href=url;const name=(state.student||'participant').replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,50);a.download='mt-answers-'+name+'-'+(state.date||'undated')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);$('saveStatus').textContent='Answer file downloaded';});
+$('download').addEventListener('click',()=>{if(!sessionAllowed())return;save();const data=JSON.stringify(M.snapshot(state,bank),null,2),url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=el('a');a.href=url;const name=(state.student||'participant').replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,50);a.download='mt-answers-'+name+'-'+(state.date||'undated')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);$('saveStatus').textContent='Answer file downloaded';});
 $('load').addEventListener('click',()=>$('file').click());$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>3000000)throw Error('This file is too large. Please select a worksheet answer JSON file.');const raw=JSON.parse(await f.text()),next=M.validate(raw,bank);if(!confirm('Replace the current browser draft with this answer record? Download your current answers first if needed.'))return;state=next;section=availableSections()[0].id;fillMeta();save();renderQuestions();if(raw.questionnaireVersion&&raw.questionnaireVersion!==bank.version)alert('This record was made with questionnaire version '+raw.questionnaireVersion+'. Recognised question IDs have been loaded into version '+bank.version+'.');}catch(err){alert('Could not load answers: '+err.message);}finally{e.target.value='';}});
 $('reset').addEventListener('click',()=>{if(!confirm('Start a new record and replace this browser draft? Download your answers first if you want to keep them.'))return;state=M.fresh();section=bank.sections[0].id;fillMeta();save();renderQuestions();});
-function buildPrint(){const host=$('printRecord');if(mathReady&&MathJax.typesetClear)MathJax.typesetClear([host]);host.replaceChildren(el('h1','','MT supervision answer record'),el('p','', 'Student: '+(state.student||'Not entered')+' | Session: '+state.date+' | Project: '+(state.project||'Not entered')),el('p','print-note','Questionnaire '+bank.version+' | Record '+state.recordId+' | '+new Date().toLocaleString()));
+function buildPrint(){const host=$('printRecord');if(mathReady&&MathJax.typesetClear)MathJax.typesetClear([host]);host.replaceChildren(el('h1','','MT supervision answer record'),el('p','', 'Student: '+(state.student||'Not entered')+' | Session: '+M.displayDate(state.date)+' | Project: '+(state.project||'Not entered')),el('p','print-note','Questionnaire '+bank.version+' | Record '+state.recordId+' | '+new Date().toLocaleString()));
  const active=M.selected(bank,state),hidden=bank.questions.filter(q=>!M.active(q,state)&&Object.values(state.answers[q.id]||{}).some(v=>typeof v==='string'&&v.trim()));
  for(const [list,isHidden] of [[active,false],[hidden,true]]){if(isHidden&&list.length)host.append(el('h2','','Saved answers from other branches'));for(const q of list){const a=state.answers[q.id]||{},item=el('article','print-question');item.append(el('h3','',q.id+' · '+q.title),el('p','',q.prompt));if(q.type==='choice'){const o=q.options.find(o=>o.value===a.choice);item.append(el('p','','Selected: '+(o?o.label:'Not answered')));}else{for(const [key,title] of [['answer','Initial answer'],['evidence','Evidence'],['confidence','Confidence'],['revision','Revised explanation']]){item.append(el('strong','',title),el('p','preview',a[key]||'Not entered'));}}if(isHidden)item.append(el('small','','Retained answer; not on the currently selected route.'));host.append(item);}}
  return typeset(host);}
-$('print').addEventListener('click',async()=>{await buildPrint();window.print();});
+$('print').addEventListener('click',async()=>{if(!sessionAllowed())return;await buildPrint();window.print();});
 window.addEventListener('beforeprint',()=>{if(!$('printRecord').children.length)buildPrint();});
 fillMeta();renderQuestions();
 const start=Date.now();timer=setInterval(()=>{if(window.MathJax&&MathJax.startup&&MathJax.startup.promise){clearInterval(timer);MathJax.startup.promise.then(()=>{mathReady=true;$('mathStatus').hidden=true;typesetPrompts();}).catch(()=>{$('mathStatus').textContent='Equation preview is unavailable. Your plain-text answers can still be saved.';});}else if(window.mathLoadFailed||Date.now()-start>20000){clearInterval(timer);$('mathStatus').textContent='Equation preview could not load. Check your internet connection and reload; your saved draft will remain. You can still write and download answers.';}},300);
