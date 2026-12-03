@@ -1,6 +1,14 @@
-# MT supervision questionnaire
+# MT supervision questionnaire — book-style edition
 
-A small, build-free questionnaire for GitHub Pages. It includes a starting selection from the supervision question bank, the full bank, one branching mesh check, LaTeX-style previews, local draft saving, JSON export/import, and a printable record.
+A small, build-free questionnaire for GitHub Pages, with a lecture-note layout: left chapter navigation, central reading column, right question contents, note boxes, and expandable answer panels. It includes a starting selection from the supervision question bank, the full bank, one branching mesh check, LaTeX-style previews, local draft saving, JSON export/import, and a printable record.
+
+## Update an existing questionnaire
+
+Replace only `index.html`, `styles.css`, and `app.js` in your repository to apply this design. Leave `questions.js` and `model.js` unchanged if you have edited your questions. The answer schema, question IDs, and browser storage key have not changed, so existing saved drafts and downloaded JSON records remain compatible.
+
+This edition uses custom static HTML/CSS; it does not require installing Jupyter Book, Python, npm, or a theme. The lecture-note reference informed the layout; its text, images, and source code were not copied.
+
+The right contents list follows the current chapter and branch. Open “Write or review your answer” to enter text; existing text reopens its answer panel when you return to that chapter. On small screens the chapter navigation becomes a horizontal list, and the right contents list is hidden.
 
 ## Publish on GitHub Pages
 

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="An MT inverse theory worksheet with branching questions and mathematical answer previews.">
-<title>MT supervision worksheet</title>
+<meta name="description" content="A chapter-based MT inverse theory supervision workbook with branching questions and mathematical answer previews.">
+<title>MT inverse theory — Supervision workbook</title>
 <link rel="stylesheet" href="styles.css">
 <script>window.MathJax={loader:{load:['ui/safe']},tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{enableMenu:false,skipHtmlTags:['script','noscript','style','textarea','pre','code']},startup:{typeset:false}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-svg.js" onerror="window.mathLoadFailed=true"></script>
@@ -12,18 +12,29 @@
 <script defer src="app.js"></script>
 </head>
 <body>
-<a class="skip" href="#workspace">Skip to questions</a>
-<header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true">∿</span><div><strong>Inverse theory</strong><span>MT supervision worksheet</span></div></div><div class="top-actions"><button id="download">Save answers</button><button id="load">Load answers</button><button id="print">Print record</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
+<a class="skip" href="#workspace">Skip to workbook</a>
 <div class="layout">
-<aside><p class="eyebrow">YOUR WORKSPACE</p><h1>Understand.<br>Test. Interpret.</h1><p class="intro">Work through the reasoning behind an MT inversion, one question at a time.</p><label for="mode">Question selection</label><select id="mode"><option value="starter">Starting questions</option><option value="all">Full question bank</option></select><nav id="sections" aria-label="Question sections"></nav><div class="local-note"><strong>Saved on this device</strong><p>No accounts or online submissions. Download your answers to keep or share a copy. Anyone using this browser profile may access its saved draft.</p><button id="reset" class="quiet">Start a new record</button></div></aside>
+<aside class="book-sidebar" aria-label="Workbook navigation">
+<a class="book-title" href="index.html"><span class="book-mark" aria-hidden="true">∿</span><strong>MT inverse theory</strong><span>Supervision workbook</span></a>
+<p class="sidebar-description">From observations to reliable inversion.</p>
+<label for="mode">Question selection</label><select id="mode"><option value="starter">Starting questions</option><option value="all">Full question bank</option></select>
+<p class="nav-caption">CHAPTERS</p><nav id="sections" aria-label="Workbook chapters"></nav>
+<div class="local-note"><strong>Your working copy</strong><p>Answers are saved in this browser. Download a record to keep or share your work. This is not a private user account.</p><button id="reset" class="quiet">Start a new record</button></div>
+</aside>
+<div class="book-main">
+<header class="topbar"><span class="breadcrumb">MT inverse theory / Workbook</span><div class="top-actions"><button id="download">Save answers</button><button id="load">Load answers</button><button id="print">Print record</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
 <main id="workspace">
-<section class="welcome"><div><p class="eyebrow">FROM OBSERVATIONS TO INFERENCE</p><h2>A place to show your reasoning.</h2><p>Explain what the data support, what your assumptions supply, and how you would check your choices. “I am unsure” is a useful starting point.</p></div><details><summary>How to use this worksheet</summary><p>Select the starting questions or the full bank. Work in any section; no question is compulsory. The mesh-check question reveals a follow-up based on your choice.</p><p>For maths, write <code>$d = F(m) + \varepsilon$</code> inline or <code>$$...$$</code> on its own line. Previews render after you pause typing. Math rendering needs an internet connection; the worksheet and saving still work without it.</p><p>Link plots or give file names in the evidence box. Preserve initial answers and add revisions after discussion. “Save answers” downloads a JSON file; “Load answers” restores one. Use “Print record” for a PDF via your browser’s print dialog.</p><p>Nothing is sent to your supervisor automatically. Send the downloaded record separately. GitHub hosts the worksheet, not your responses.</p></details></section>
-<section class="session" aria-label="Session details"><div><label for="student">Student name or identifier</label><input id="student" autocomplete="off" placeholder="Your name or chosen ID"></div><div><label for="date">Session date</label><input id="date" type="date"></div><div><label for="project">Project / dataset</label><input id="project" placeholder="Survey or project name"></div></section>
+<section class="welcome" id="introduction"><h1>Understanding and planning an MT inversion</h1><p class="lead">A workbook for discussing inverse theory, interpreting MT observations, and designing useful numerical experiments.</p><div class="admonition"><div class="admonition-title">Note</div><div class="admonition-body">Show your reasoning, state your assumptions, and explain how you would check your choices. “I am unsure” is a useful starting point. Keep initial answers and add revisions after discussion.</div></div><details class="instructions"><summary>Using this workbook</summary><p>Select the starting questions or the full bank and work through the chapters in any order. The mesh-check question reveals a follow-up based on your answer. No question is compulsory.</p><p>Write <code>$d = F(m) + \varepsilon$</code> for inline mathematics, or <code>$$...$$</code> for a displayed equation. Previews render after you pause typing. Equation rendering needs an internet connection; writing and saving work without it.</p><p>Use file names or links for figures and calculations. Save answers downloads a JSON record. Load answers restores one. Print record prepares your selected questions and answers for printing or saving as PDF.</p><p>Nothing is sent to your supervisor automatically. Answers remain on this device until you download and share them. Anyone using the same browser profile may access the saved draft.</p></details></section>
+<details class="session-details" id="session-details"><summary>Session details</summary><section class="session" aria-label="Session details"><div><label for="student">Student name or identifier</label><input id="student" autocomplete="off" placeholder="Name or chosen ID"></div><div><label for="date">Session date</label><input id="date" type="date"></div><div><label for="project">Project / dataset</label><input id="project" placeholder="Survey or project"></div></section></details>
 <div class="progress-row"><span id="progressText"></span><span id="saveStatus" role="status" aria-live="polite">Draft ready</span></div><progress id="progress" value="0" max="1" aria-label="Questions answered"></progress>
 <div id="mathStatus" class="notice" role="status">Equation previews are loading. You can already write and save your answers.</div>
 <div id="questions"></div>
-<div class="bottom-actions"><button id="previous">Previous section</button><button id="next" class="primary">Next section</button></div>
-<footer>Version 1.0 · ModEM / frequency-domain MT · Download a copy before leaving a shared device.</footer>
-</main></div><section id="printRecord" aria-label="Printable answer record"></section>
+<div class="bottom-actions"><button id="previous">Previous chapter</button><button id="next">Next chapter</button></div>
+<footer>MT inverse theory supervision workbook · Version 1.0<br>Download a copy before leaving a shared device.</footer>
+</main>
+</div>
+<aside class="page-toc" aria-label="On this page"><p class="toc-title">Contents</p><a href="#introduction">About the workbook</a><a href="#session-details">Session details</a><div id="question-toc"></div></aside>
+</div>
+<section id="printRecord" aria-label="Printable answer record"></section>
 <noscript>This worksheet needs JavaScript enabled for its questions, branching, and saving.</noscript>
 </body></html>
