@@ -1,6 +1,6 @@
 # MT supervision questionnaire — book-style edition
 
-A small, build-free questionnaire for GitHub Pages, with a lecture-note layout: left chapter navigation, central reading column, right question contents, note boxes, and expandable answer panels. It includes a starting selection from the supervision question bank, the full bank, one branching mesh check, LaTeX-style previews, local draft saving, JSON export/import, and a printable record.
+A small, build-free questionnaire for GitHub Pages, with a lecture-note layout: left chapter navigation, central reading column, right question contents, note boxes, and expandable answer panels. It includes a starting selection from the supervision question bank, the full bank, one branching mesh check, LaTeX-style previews with an explicit Render button, local draft saving, JSON export/import, and a printable record.
 
 ## Update an existing questionnaire
 
@@ -27,7 +27,7 @@ No npm, build command, server, or database is needed. The student does not need 
 
 - Default mode shows 13 starting questions plus the mesh gate. Selecting a gate answer adds its matching follow-up. The full bank contains the original 48 questions plus the gate and its three possible follow-ups.
 - Work through the sections in any order. Question counts refer to the current selection and route, not a score.
-- Initial answers and revisions have separate fields and rendered previews.
+- Initial answers and revisions each have a full-width text area, a Render button beneath it, and a full-width rendered answer underneath. The preview is initially hidden. Editing hides the previous preview; click Render to refresh it. Saving and printing always use the current answer text, whether or not you clicked Render.
 - Use `$...$` for inline mathematics and `$$...$$` for display mathematics. Example: `$d=F(m)+\varepsilon$`.
 - MathJax is loaded from a pinned CDN URL. Internet access is needed for maths rendering, including its supporting assets. It is not a full LaTeX document compiler. The question and answer interface still works if the renderer fails.
 - For a figure, give its filename or a link in Evidence. This version does not upload images.
@@ -83,3 +83,7 @@ This version intentionally has no backend, administrative credentials, automatic
 ## Verification of this draft
 
 Automated checks covered all branch choices, answer preservation across route changes, starting/full selections, JSON save/load round trips, validation of incompatible records, unique question IDs, local asset references, and JavaScript syntax. A live browser preview was unavailable in the creation environment. Test the live math preview, layout, downloads, reload, and printing before sharing with participants.
+
+## Manual rendering update
+
+Replace `app.js`, `styles.css`, and `index.html` to apply the full-width editor and explicit Render controls. Keep your edited `questions.js`. Existing answer files and browser drafts remain compatible. Printing still renders the current saved text automatically.

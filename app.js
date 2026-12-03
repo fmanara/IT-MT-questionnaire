@@ -10,9 +10,32 @@ function answer(id){if(!state.answers[id])state.answers[id]={answer:'',evidence:
 function availableSections(){return bank.sections.filter(s=>M.selected(bank,state).some(q=>q.section===s.id));}
 function updateProgress(){const qs=M.selected(bank,state),count=qs.filter(q=>M.answered(q,state)).length;$('progressText').textContent=count+' of '+qs.length+' selected questions answered';$('progress').max=qs.length||1;$('progress').value=count;}
 function typeset(node){if(!mathReady)return Promise.resolve();queue=queue.catch(()=>{}).then(()=>{if(!node.isConnected)return;if(MathJax.typesetClear)MathJax.typesetClear([node]);return MathJax.typesetPromise([node]);}).catch(()=>{$('mathStatus').hidden=false;$('mathStatus').textContent='An equation could not be rendered. Its source is still saved; check the LaTeX syntax.';});return queue;}
-function preview(previewNode,text){if(mathReady&&MathJax.typesetClear)MathJax.typesetClear([previewNode]);previewNode.textContent=text||'Your formatted answer will appear here.';previewNode.classList.toggle('placeholder',!text);clearTimeout(previewNode._timer);previewNode._timer=setTimeout(()=>typeset(previewNode),450);}
 function labelInput(container,label,id,node){const lab=el('label','',label);lab.htmlFor=id;node.id=id;container.append(lab,node);}
-function editor(card,q,key,label){const grid=el('div','answer-grid'+(key==='revision'?' revision':''));const left=el('div'),right=el('div'),ta=el('textarea');ta.value=answer(q.id)[key]||'';ta.placeholder=key==='answer'?'Explain your reasoning. Use $...$ or $$...$$ for equations.':'What changed in your understanding, and why?';labelInput(left,label,q.id+'-'+key,ta);const p=el('div','preview'),previewLabel=el('div','','Rendered preview');previewLabel.className='preview-label';previewLabel.style.cssText='font-size:.875rem;font-weight:650;margin-bottom:.35rem';p.setAttribute('role','region');p.setAttribute('aria-label',label+' preview');right.append(previewLabel,p);p.textContent=ta.value||'Your formatted answer will appear here.';p.classList.toggle('placeholder',!ta.value);ta.addEventListener('input',()=>{answer(q.id)[key]=ta.value;save();preview(p,ta.value);});grid.append(left,right);card.append(grid);return p;}
+function editor(card,q,key,label){
+ const grid=el('div','answer-grid'+(key==='revision'?' revision':''));
+ const inputArea=el('div'),output=el('div','answer-preview'),ta=el('textarea');
+ ta.value=answer(q.id)[key]||'';
+ ta.placeholder=key==='answer'?'Explain your reasoning. Use $...$ or $$...$$ for equations.':'What changed in your understanding, and why?';
+ labelInput(inputArea,label,q.id+'-'+key,ta);
+ const controls=el('div','render-controls'),button=el('button','render-button','Render');
+ button.type='button';button.disabled=!ta.value.trim();
+ const p=el('div','preview'),previewLabel=el('div','preview-label','Rendered answer');
+ output.id=q.id+'-'+key+'-rendered';output.hidden=true;
+ button.setAttribute('aria-controls',output.id);button.setAttribute('aria-expanded','false');
+ p.setAttribute('role','region');p.setAttribute('aria-label',label+' rendered answer');
+ output.append(previewLabel,p);controls.append(button);
+ ta.addEventListener('input',()=>{
+  answer(q.id)[key]=ta.value;save();button.disabled=!ta.value.trim();
+  if(mathReady&&MathJax.typesetClear)MathJax.typesetClear([p]);
+  output.hidden=true;button.setAttribute('aria-expanded','false');
+ });
+ button.addEventListener('click',()=>{
+  if(!ta.value.trim())return;
+  if(mathReady&&MathJax.typesetClear)MathJax.typesetClear([p]);
+  p.textContent=ta.value;output.hidden=false;button.setAttribute('aria-expanded','true');typeset(p);
+ });
+ grid.append(inputArea,controls,output);card.append(grid);return p;
+}
 function questionCard(q){const a=answer(q.id),card=el('article','question'+(q.when?' conditional':''));card.id='question-'+q.id;
  const tag=el('div','question-id',q.id);if(q.when)tag.append(el('span','branch-label','Follow-up to your choice'));card.append(tag,el('h3','',q.title),el('p','prompt',q.prompt));
  if(q.type==='choice'){const fs=el('fieldset','choice'),legend=el('legend','sr-only','Select one answer');legend.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden';fs.append(legend);for(const option of q.options){const lab=el('label'),input=el('input');input.type='radio';input.name=q.id;input.value=option.value;input.id=q.id+'-'+option.value;input.checked=a.choice===option.value;input.addEventListener('change',()=>{a.choice=option.value;save();renderQuestions();document.getElementById(input.id)?.focus();});lab.append(input,document.createTextNode(option.label));fs.append(lab);}card.append(fs,el('p','branch-help',a.choice?'The relevant follow-up is displayed below. Switching choices keeps earlier answers.':'Choose an option to reveal the relevant follow-up.'));return card;}
