@@ -19,3 +19,16 @@
 .hide-preview-button[hidden]{display:none}
 .render-status{font-size:.85rem;color:var(--muted)}
 .answer-preview[hidden]{display:none!important}
+
+/* Keep the workbook actions visible while scrolling. */
+.topbar{
+ position:sticky;
+ top:0;
+ z-index:50;
+ background:var(--bg);
+ border-bottom:1px solid var(--line);
+ box-shadow:0 2px 6px rgba(0,0,0,.035);
+}
+html{scroll-padding-top:6rem}
+.question{scroll-margin-top:1rem}
+@media(max-width:740px){html{scroll-padding-top:7rem}}
