@@ -13,3 +13,9 @@
 .answer-preview[hidden]{display:none}
 .answer-preview{margin:.2rem 0 1rem}
 .answer-preview .preview{width:100%;min-height:70px}
+
+/* Manual preview controls: typing never triggers a render. */
+.render-controls{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.hide-preview-button[hidden]{display:none}
+.render-status{font-size:.85rem;color:var(--muted)}
+.answer-preview[hidden]{display:none!important}

@@ -9,7 +9,23 @@ function save(){if($('printRecord').children.length){if(mathReady&&MathJax.types
 function answer(id){if(!state.answers[id])state.answers[id]={answer:'',evidence:'',revision:'',confidence:''};return state.answers[id];}
 function availableSections(){return bank.sections.filter(s=>M.selected(bank,state).some(q=>q.section===s.id));}
 function updateProgress(){const qs=M.selected(bank,state),count=qs.filter(q=>M.answered(q,state)).length;$('progressText').textContent=count+' of '+qs.length+' selected questions answered';$('progress').max=qs.length||1;$('progress').value=count;}
-function typeset(node){if(!mathReady)return Promise.resolve();queue=queue.catch(()=>{}).then(()=>{if(!node.isConnected)return;if(MathJax.typesetClear)MathJax.typesetClear([node]);return MathJax.typesetPromise([node]);}).catch(()=>{$('mathStatus').hidden=false;$('mathStatus').textContent='An equation could not be rendered. Its source is still saved; check the LaTeX syntax.';});return queue;}
+function typeset(node){
+ if(!mathReady)return Promise.resolve(false);
+ const job=queue.catch(()=>{}).then(async()=>{
+  if(!node.isConnected)return false;
+  if(MathJax.typesetClear)MathJax.typesetClear([node]);
+  await MathJax.typesetPromise([node]);return true;
+ }).catch(()=>{
+  $('mathStatus').hidden=false;
+  $('mathStatus').textContent='An equation could not be rendered. Its source is still saved; check the LaTeX syntax.';
+  return false;
+ });
+ queue=job;return job;
+}
+function typesetPrompts(){
+ // Only question text is automatic. Never reprocess an answer preview here.
+ document.querySelectorAll('#questions .prompt, #questions h3').forEach(node=>typeset(node));
+}
 function labelInput(container,label,id,node){const lab=el('label','',label);lab.htmlFor=id;node.id=id;container.append(lab,node);}
 function editor(card,q,key,label){
  const grid=el('div','answer-grid'+(key==='revision'?' revision':''));
@@ -18,33 +34,54 @@ function editor(card,q,key,label){
  ta.placeholder=key==='answer'?'Explain your reasoning. Use $...$ or $$...$$ for equations.':'What changed in your understanding, and why?';
  labelInput(inputArea,label,q.id+'-'+key,ta);
  const controls=el('div','render-controls'),button=el('button','render-button','Render');
- button.type='button';button.disabled=!ta.value.trim();
+ const hideButton=el('button','hide-preview-button','Hide preview'),status=el('span','render-status');
+ button.type='button';button.disabled=!ta.value.trim();hideButton.type='button';hideButton.hidden=true;
+ status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const p=el('div','preview'),previewLabel=el('div','preview-label','Rendered answer');
  output.id=q.id+'-'+key+'-rendered';output.hidden=true;
  button.setAttribute('aria-controls',output.id);button.setAttribute('aria-expanded','false');
+ hideButton.setAttribute('aria-controls',output.id);
  p.setAttribute('role','region');p.setAttribute('aria-label',label+' rendered answer');
- output.append(previewLabel,p);controls.append(button);
- ta.addEventListener('input',()=>{
-  answer(q.id)[key]=ta.value;save();button.disabled=!ta.value.trim();
-  if(mathReady&&MathJax.typesetClear)MathJax.typesetClear([p]);
-  output.hidden=true;button.setAttribute('aria-expanded','false');
- });
- button.addEventListener('click',()=>{
+ output.append(previewLabel,p);controls.append(button,hideButton,status);
+ let request=0;
+ function hidePreview(){
+  request++;output.hidden=true;hideButton.hidden=true;
+  button.setAttribute('aria-expanded','false');button.disabled=!ta.value.trim();
+  status.textContent='';button.removeAttribute('aria-busy');
+ }
+ // Editing hides the previous rendered snapshot without changing or typesetting it.
+ ta.addEventListener('focus',hidePreview);
+ ta.addEventListener('input',()=>{hidePreview();answer(q.id)[key]=ta.value;save();});
+ hideButton.addEventListener('click',hidePreview);
+ button.addEventListener('click',async()=>{
   if(!ta.value.trim())return;
-  if(mathReady&&MathJax.typesetClear)MathJax.typesetClear([p]);
-  p.textContent=ta.value;output.hidden=false;button.setAttribute('aria-expanded','true');typeset(p);
+  hidePreview();
+  if(!mathReady){status.textContent='Equation renderer is not ready. Check the message above, then try Render again.';return;}
+  const ticket=request,source=ta.value;
+  button.disabled=true;button.setAttribute('aria-busy','true');status.textContent='Rendering…';
+  // Keep the output concealed while MathJax transforms the LaTeX source.
+  if(MathJax.typesetClear)MathJax.typesetClear([p]);
+  p.textContent=source;
+  const success=await typeset(p);
+  // Never reveal a result if writing resumed while it was rendering.
+  if(ticket!==request||source!==ta.value)return;
+  button.removeAttribute('aria-busy');
+  button.disabled=!ta.value.trim();
+  if(!success){status.textContent='Preview could not be rendered. Your answer is saved; check the equation syntax and try again.';return;}
+  output.hidden=false;hideButton.hidden=false;
+  button.setAttribute('aria-expanded','true');status.textContent='';
  });
  grid.append(inputArea,controls,output);card.append(grid);return p;
 }
 function questionCard(q){const a=answer(q.id),card=el('article','question'+(q.when?' conditional':''));card.id='question-'+q.id;
  const tag=el('div','question-id',q.id);if(q.when)tag.append(el('span','branch-label','Follow-up to your choice'));card.append(tag,el('h3','',q.title),el('p','prompt',q.prompt));
  if(q.type==='choice'){const fs=el('fieldset','choice'),legend=el('legend','sr-only','Select one answer');legend.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden';fs.append(legend);for(const option of q.options){const lab=el('label'),input=el('input');input.type='radio';input.name=q.id;input.value=option.value;input.id=q.id+'-'+option.value;input.checked=a.choice===option.value;input.addEventListener('change',()=>{a.choice=option.value;save();renderQuestions();document.getElementById(input.id)?.focus();});lab.append(input,document.createTextNode(option.label));fs.append(lab);}card.append(fs,el('p','branch-help',a.choice?'The relevant follow-up is displayed below. Switching choices keeps earlier answers.':'Choose an option to reveal the relevant follow-up.'));return card;}
- const panel=el('details','response-panel');panel.open=!!(a.answer||a.revision||a.evidence);panel.append(el('summary','','Write or review your answer'));const response=el('div','response-fields');panel.append(response);card.append(panel);panel.addEventListener('toggle',()=>{if(panel.open)typeset(panel);});editor(response,q,'answer','Initial answer / reasoning');
+ const panel=el('details','response-panel');panel.open=!!(a.answer||a.revision||a.evidence);panel.append(el('summary','','Write or review your answer'));const response=el('div','response-fields');panel.append(response);card.append(panel);editor(response,q,'answer','Initial answer / reasoning');
  const evidence=el('textarea','evidence');evidence.value=a.evidence||'';evidence.placeholder='Figure names, run IDs, calculations, or links. No file upload is needed.';const ew=el('div');labelInput(ew,'Evidence / figure and file references',q.id+'-evidence',evidence);evidence.addEventListener('input',()=>{a.evidence=evidence.value;save();});response.append(ew);
  const fs=el('fieldset','confidence');fs.append(el('legend','','How confident are you?'));const radios=el('div','radios');for(const [v,t] of [['unsure','Unsure'],['partly','Partly confident'],['confident','Confident']]){const lab=el('label'),input=el('input');input.type='radio';input.name=q.id+'-confidence';input.value=v;input.checked=a.confidence===v;input.addEventListener('change',()=>{a.confidence=v;save();});lab.append(input,document.createTextNode(t));radios.append(lab);}fs.append(radios);response.append(fs);editor(response,q,'revision','Revised explanation after discussion');return card;}
 function renderNav(){const nav=$('sections');nav.replaceChildren();const sections=availableSections();for(const s of sections){const groups={'1':'Foundations & observations','5':'Planning the inversion','10':'Appraisal & interpretation'};if(groups[s.id])nav.append(el('div','nav-group',groups[s.id]));const b=el('button',s.id===section?'active':'',s.id+'. '+s.title);if(s.id===section)b.setAttribute('aria-current','page');b.addEventListener('click',()=>go(s.id));nav.append(b);}const idx=sections.findIndex(s=>s.id===section);$('previous').disabled=idx<=0;$('next').disabled=idx<0||idx===sections.length-1;}
 function renderToc(qs,s){const toc=$('question-toc');if(!toc)return;toc.replaceChildren(el('div','toc-chapter',s.title));for(const q of qs){const a=el('a','',q.title);a.href='#question-'+q.id;toc.append(a);}}
-function renderQuestions(){const host=$('questions');if(mathReady&&MathJax.typesetClear)MathJax.typesetClear([host]);host.replaceChildren();const qs=M.selected(bank,state).filter(q=>q.section===section),s=bank.sections.find(s=>s.id===section);const head=el('div','section-heading');head.append(el('h2','',s.title),el('span','',qs.length+' questions'));host.append(head);for(const q of qs)host.append(questionCard(q));renderToc(qs,s);renderNav();updateProgress();typeset(host);}
+function renderQuestions(){const host=$('questions');if(mathReady&&MathJax.typesetClear)MathJax.typesetClear([host]);host.replaceChildren();const qs=M.selected(bank,state).filter(q=>q.section===section),s=bank.sections.find(s=>s.id===section);const head=el('div','section-heading');head.append(el('h2','',s.title),el('span','',qs.length+' questions'));host.append(head);for(const q of qs)host.append(questionCard(q));renderToc(qs,s);renderNav();updateProgress();typesetPrompts();}
 function go(id){section=id;renderQuestions();$('questions').scrollIntoView({behavior:'smooth',block:'start'});}
 function fillMeta(){for(const key of ['student','date','project'])$(key).value=state[key];$('mode').value=state.mode;}
 for(const key of ['student','date','project'])$(key).addEventListener('input',()=>{state[key]=$(key).value;save();});
@@ -60,5 +97,5 @@ function buildPrint(){const host=$('printRecord');if(mathReady&&MathJax.typesetC
 $('print').addEventListener('click',async()=>{await buildPrint();window.print();});
 window.addEventListener('beforeprint',()=>{if(!$('printRecord').children.length)buildPrint();});
 fillMeta();renderQuestions();
-const start=Date.now();timer=setInterval(()=>{if(window.MathJax&&MathJax.startup&&MathJax.startup.promise){clearInterval(timer);MathJax.startup.promise.then(()=>{mathReady=true;$('mathStatus').hidden=true;typeset($('questions'));}).catch(()=>{$('mathStatus').textContent='Equation preview is unavailable. Your plain-text answers can still be saved.';});}else if(window.mathLoadFailed||Date.now()-start>20000){clearInterval(timer);$('mathStatus').textContent='Equation preview could not load. Check your internet connection and reload; your saved draft will remain. You can still write and download answers.';}},300);
+const start=Date.now();timer=setInterval(()=>{if(window.MathJax&&MathJax.startup&&MathJax.startup.promise){clearInterval(timer);MathJax.startup.promise.then(()=>{mathReady=true;$('mathStatus').hidden=true;typesetPrompts();}).catch(()=>{$('mathStatus').textContent='Equation preview is unavailable. Your plain-text answers can still be saved.';});}else if(window.mathLoadFailed||Date.now()-start>20000){clearInterval(timer);$('mathStatus').textContent='Equation preview could not load. Check your internet connection and reload; your saved draft will remain. You can still write and download answers.';}},300);
 })();

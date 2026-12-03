@@ -87,3 +87,7 @@ Automated checks covered all branch choices, answer preservation across route ch
 ## Manual rendering update
 
 Replace `app.js`, `styles.css`, and `index.html` to apply the full-width editor and explicit Render controls. Keep your edited `questions.js`. Existing answer files and browser drafts remain compatible. Printing still renders the current saved text automatically.
+
+## Strict manual-preview fix
+
+Replace `app.js`, `styles.css`, and `index.html`. The HTML includes a cache-version suffix so browsers request the updated script and stylesheet. Preview output remains hidden until MathJax finishes, so the LaTeX source is not flashed as a preview. Focusing or editing the writing area hides the output without reprocessing it. Only Render refreshes and shows an answer preview; Hide preview also lets the writer conceal it explicitly. In-flight results stay hidden if typing resumes. Question text and printed records can still be typeset independently.
